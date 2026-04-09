@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản Lý Phòng Trọ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BIẾN MÀU
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #f0f2f7;
+  --sidebar-bg:   #1a1f35;
+  --sidebar-w:    240px;
+  --white:        #ffffff;
+  --text:         #1e2535;
+  --text-muted:   #6b7280;
+  --border:       #e5e7eb;
+  --primary:      #4f8ef7;
+  --primary-dark: #3b74e0;
+  --danger:       #ef4444;
+  --success:      #22c55e;
+  --warn:         #f59e0b;
+  --radius:       12px;
+  --shadow:       0 2px 12px rgba(0,0,0,0.07);
+  --shadow-lg:    0 8px 32px rgba(0,0,0,0.15);
+  --font:         'Be Vietnam Pro', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+.app-shell { display: flex; min-height: 100vh; }
+
+/* ============================================================
+   SIDEBAR
+============================================================ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.logo-icon { font-size: 28px; }
+.logo-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.logo-sub { font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+
+.nav { padding: 16px 12px; flex: 1; }
+.nav-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1.5px;
+  padding: 16px 8px 6px;
+  font-weight: 600;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+  transition: all 0.18s;
+  margin-bottom: 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav-item:hover  { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79,142,247,0.4); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-footer {
+  padding: 16px 12px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-info {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  padding: 3px 0;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   MAIN
+============================================================ */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   PAGES
+============================================================ */
+.page { display: none; }
+.page.active { display: block; }
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 16px;
+}
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.page-sub { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+/* ============================================================
+   DASHBOARD — STATS
+============================================================ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid var(--accent);
+  transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card.wide { grid-column: span 2; display: flex; align-items: center; gap: 16px; }
+.stat-card.wide .stat-val { font-size: 28px; }
+.stat-icon { font-size: 24px; margin-bottom: 8px; }
+.stat-card.wide .stat-icon { font-size: 32px; margin-bottom: 0; }
+.stat-val { font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+/* ============================================================
+   TAB BAR
+============================================================ */
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  background: var(--white);
+  padding: 6px;
+  border-radius: 10px;
+  width: fit-content;
+  box-shadow: var(--shadow);
+}
+.tab-btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.18s;
+}
+.tab-btn:hover  { background: var(--bg); color: var(--text); }
+.tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79,142,247,0.35); }
+
+/* ============================================================
+   SEARCH BAR
+============================================================ */
+.search-bar { margin-bottom: 16px; }
+.search-bar input {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 13.5px;
+  background: var(--white);
+  outline: none;
+  transition: border 0.18s;
+}
+.search-bar input:focus { border-color: var(--primary); }
+
+/* ============================================================
+   TABLE
+============================================================ */
+.table-wrap {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+table { width: 100%; border-collapse: collapse; min-width: 600px; }
+thead { background: #f8fafc; }
+th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  border-bottom: 1.5px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f8faff; }
+.td-actions { display: flex; gap: 6px; }
+.loading-row td { text-align: center; color: var(--text-muted); padding: 40px; }
+
+/* ============================================================
+   BADGES
+============================================================ */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-green  { background: #dcfce7; color: #15803d; }
+.badge-red    { background: #fee2e2; color: #b91c1c; }
+.badge-yellow { background: #fef9c3; color: #a16207; }
+.badge-blue   { background: #dbeafe; color: #1d4ed8; }
+.badge-gray   { background: #f3f4f6; color: #6b7280; }
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn-primary {
+  padding: 9px 18px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.18s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+.btn-secondary {
+  padding: 9px 18px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.18s;
+}
+.btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+.btn-edit {
+  padding: 5px 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font);
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.btn-edit:hover { background: #dbeafe; }
+
+.btn-del {
+  padding: 5px 12px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font);
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.btn-del:hover { background: #fee2e2; }
+
+/* ============================================================
+   MODAL
+============================================================ */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  background: var(--white);
+  border-radius: 16px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.22s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+}
+.modal-header h2 { font-size: 18px; font-weight: 700; }
+.modal-close {
+  background: none; border: none; font-size: 18px;
+  cursor: pointer; color: var(--text-muted);
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: var(--bg); }
+.modal-body   { padding: 20px 24px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding: 0 24px 20px; }
+
+/* ============================================================
+   FORM
+============================================================ */
+.form-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: span 2; }
+.form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 13.5px;
+  outline: none;
+  transition: border 0.18s;
+  background: #fafafa;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--primary); background: #fff; }
+.form-group textarea { resize: vertical; min-height: 72px; }
+
+/* ============================================================
+   TOAST
+============================================================ */
+.toast {
+  position: fixed;
+  top: 24px; right: 24px;
+  padding: 14px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 9999;
+  max-width: 380px;
+  box-shadow: var(--shadow-lg);
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+}
+.toast.show    { transform: translateX(0); }
+.toast.success { background: #dcfce7; color: #15803d; border-left: 4px solid var(--success); }
+.toast.error   { background: #fee2e2; color: #b91c1c; border-left: 4px solid var(--danger); }
+.toast.info    { background: #dbeafe; color: #1d4ed8; border-left: 4px solid var(--primary); }
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ======================================================
+       SIDEBAR
+  ====================================================== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">🏠</span>
+      <div>
+        <div class="logo-title">PhòngTrọ</div>
+        <div class="logo-sub">Hệ thống quản lý</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">TỔNG QUAN</div>
+      <a class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+
+      <div class="nav-label">QUẢN LÝ</div>
+      <a class="nav-item" onclick="showPage('KhuPhong')" data-page="KhuPhong">
+        <span class="nav-icon">🏘️</span> Khu trọ &amp; Phòng
+      </a>
+      <a class="nav-item" onclick="showPage('KhachThue')" data-page="KhachThue">
+        <span class="nav-icon">👤</span> Khách thuê
+      </a>
+      <a class="nav-item" onclick="showPage('HopDong')" data-page="HopDong">
+        <span class="nav-icon">📋</span> Hợp đồng
+      </a>
+      <a class="nav-item" onclick="showPage('DichVuTaiSan')" data-page="DichVuTaiSan">
+        <span class="nav-icon">⚡</span> Dịch vụ &amp; Tài sản
+      </a>
+      <a class="nav-item" onclick="showPage('HoaDon')" data-page="HoaDon">
+        <span class="nav-icon">🧾</span> Hóa đơn
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-info">📂 CSDL: QuanLyPhongTro</div>
+      <div class="sidebar-info">🖥️ localhost:5000</div>
+    </div>
+  </aside>
+
+  <!-- ======================================================
+       MAIN CONTENT
+  ====================================================== -->
+  <main class="main">
+    <div id="toast" class="toast"></div>
+
+    <!-- ── DASHBOARD ─────────────────────────────────── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Tổng quan hệ thống quản lý phòng trọ</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#4f8ef7">
+          <div class="stat-icon">🏠</div>
+          <div class="stat-val" id="s-tongPhong">—</div>
+          <div class="stat-label">Tổng số phòng</div>
+        </div>
+        <div class="stat-card" style="--accent:#22c55e">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="s-phongDangThue">—</div>
+          <div class="stat-label">Đang cho thuê</div>
+        </div>
+        <div class="stat-card" style="--accent:#f59e0b">
+          <div class="stat-icon">🔓</div>
+          <div class="stat-val" id="s-phongTrong">—</div>
+          <div class="stat-label">Phòng trống</div>
+        </div>
+        <div class="stat-card" style="--accent:#8b5cf6">
+          <div class="stat-icon">👥</div>
+          <div class="stat-val" id="s-tongKhach">—</div>
+          <div class="stat-label">Tổng khách thuê</div>
+        </div>
+        <div class="stat-card" style="--accent:#06b6d4">
+          <div class="stat-icon">📋</div>
+          <div class="stat-val" id="s-hopDongHieuLuc">—</div>
+          <div class="stat-label">Hợp đồng hiệu lực</div>
+        </div>
+        <div class="stat-card" style="--accent:#ef4444">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-val" id="s-hoaDonChuaTT">—</div>
+          <div class="stat-label">Hóa đơn chưa thanh toán</div>
+        </div>
+        <div class="stat-card wide" style="--accent:#10b981">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="s-doanhThu">—</div>
+          <div class="stat-label">Tổng doanh thu đã thu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MỤC 1: KHU TRỌ & PHÒNG ───────────────────── -->
+    <div id="page-KhuPhong" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Khu trọ &amp; Phòng trọ</h1>
+          <p class="page-sub">Quản lý thông tin khu trọ và các phòng bên trong</p>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">+ Thêm mới</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchSubTab('KhuPhong','KhuTro',this)">🏘️ Khu trọ</button>
+        <button class="tab-btn"        onclick="switchSubTab('KhuPhong','Phong',this)">🚪 Phòng trọ</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput-KhuPhong" placeholder="🔍 Tìm kiếm..." oninput="filterTable()">
+      </div>
+      <div class="table-wrap">
+        <table><thead id="tableHead-KhuPhong"></thead><tbody id="tableBody-KhuPhong"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── MỤC 2: KHÁCH THUÊ ─────────────────────────── -->
+    <div id="page-KhachThue" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Khách thuê</h1>
+          <p class="page-sub">Danh sách khách thuê phòng</p>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">+ Thêm mới</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput-KhachThue" placeholder="🔍 Tìm kiếm..." oninput="filterTable()">
+      </div>
+      <div class="table-wrap">
+        <table><thead id="tableHead-KhachThue"></thead><tbody id="tableBody-KhachThue"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── MỤC 3: HỢP ĐỒNG ───────────────────────────── -->
+    <div id="page-HopDong" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Hợp đồng</h1>
+          <p class="page-sub">Danh sách hợp đồng thuê phòng</p>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">+ Thêm mới</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput-HopDong" placeholder="🔍 Tìm kiếm..." oninput="filterTable()">
+      </div>
+      <div class="table-wrap">
+        <table><thead id="tableHead-HopDong"></thead><tbody id="tableBody-HopDong"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── MỤC 4: DỊCH VỤ & TÀI SẢN ─────────────────── -->
+    <div id="page-DichVuTaiSan" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dịch vụ &amp; Tài sản</h1>
+          <p class="page-sub">Quản lý dịch vụ áp dụng và tài sản trong phòng</p>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">+ Thêm mới</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchSubTab('DichVuTaiSan','DichVu',this)">⚡ Dịch vụ</button>
+        <button class="tab-btn"        onclick="switchSubTab('DichVuTaiSan','TaiSan',this)">🛋️ Tài sản</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput-DichVuTaiSan" placeholder="🔍 Tìm kiếm..." oninput="filterTable()">
+      </div>
+      <div class="table-wrap">
+        <table><thead id="tableHead-DichVuTaiSan"></thead><tbody id="tableBody-DichVuTaiSan"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── MỤC 5: HÓA ĐƠN ────────────────────────────── -->
+    <div id="page-HoaDon" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Hóa đơn</h1>
+          <p class="page-sub">Lịch sử hóa đơn và trạng thái thanh toán</p>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">+ Thêm mới</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput-HoaDon" placeholder="🔍 Tìm kiếm..." oninput="filterTable()">
+      </div>
+      <div class="table-wrap">
+        <table><thead id="tableHead-HoaDon"></thead><tbody id="tableBody-HoaDon"></tbody></table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ======================================================
+     MODAL THÊM / SỬA
+====================================================== -->
+<div id="modal" class="modal-backdrop" onclick="closeModalBackdrop(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">—</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Hủy</button>
+      <button class="btn-primary"   onclick="saveRow()" id="saveBtn">Lưu vào MySQL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================
+     JAVASCRIPT
+====================================================== -->
+<script>
+const API = 'http://localhost:5000/api';
+
+// ============================================================
+// CẤU HÌNH META CÁC BẢNG
+// ============================================================
+const TABLE_META = {
+  KhuTro: {
+    title: 'Khu trọ', pk: 'MaKhu',
+    cols:   ['MaKhu','TenKhu','DiaChi','SoTang','TrangThai'],
+    labels: ['Mã khu','Tên khu trọ','Địa chỉ','Số tầng','Trạng thái'],
+    fields: [
+      {k:'MaKhu',    l:'Mã khu',       type:'text',     req:true},
+      {k:'TenKhu',   l:'Tên khu trọ',  type:'text',     req:true, full:true},
+      {k:'DiaChi',   l:'Địa chỉ',      type:'text',     full:true},
+      {k:'SoTang',   l:'Số tầng',      type:'number'},
+      {k:'MoTa',     l:'Mô tả',        type:'textarea', full:true},
+      {k:'TrangThai',l:'Trạng thái',   type:'select',   opts:['Đang hoạt động','Tạm dừng','Đóng cửa']},
+    ]
+  },
+  Phong: {
+    title: 'Phòng trọ', pk: 'MaPhong',
+    cols:   ['MaPhong','MaKhu','TenPhong','DienTich','GiaThue','LoaiPhong','TrangThai'],
+    labels: ['Mã phòng','Khu trọ','Tên phòng','Diện tích (m²)','Giá thuê','Loại phòng','Trạng thái'],
+    fields: [
+      {k:'MaPhong',  l:'Mã phòng',       type:'text',   req:true},
+      {k:'MaKhu',    l:'Mã khu trọ',     type:'text',   req:true},
+      {k:'TenPhong', l:'Tên phòng',      type:'text'},
+      {k:'DienTich', l:'Diện tích (m²)', type:'number'},
+      {k:'GiaThue',  l:'Giá thuê (VNĐ)', type:'number'},
+      {k:'TangSo',   l:'Tầng',           type:'number'},
+      {k:'LoaiPhong',l:'Loại phòng',     type:'select', opts:['Phòng đơn','Phòng đôi','Studio','Căn hộ mini']},
+      {k:'TrangThai',l:'Trạng thái',     type:'select', opts:['Trống','Đang thuê','Bảo trì']},
+    ]
+  },
+  KhachThue: {
+    title: 'Khách thuê', pk: 'MaKhach',
+    cols:   ['MaKhach','HoTen','GioiTinh','CMND_CCCD','SoDienThoai','NgheNghiep'],
+    labels: ['Mã khách','Họ tên','Giới tính','CCCD/CMND','Số điện thoại','Nghề nghiệp'],
+    fields: [
+      {k:'MaKhach',    l:'Mã khách',       type:'text', req:true},
+      {k:'HoTen',      l:'Họ và tên',      type:'text', req:true, full:true},
+      {k:'NgaySinh',   l:'Ngày sinh',      type:'text', ph:'dd/mm/yyyy'},
+      {k:'GioiTinh',   l:'Giới tính',      type:'select', opts:['Nam','Nữ','Khác']},
+      {k:'CMND_CCCD',  l:'Số CCCD/CMND',  type:'text', req:true},
+      {k:'SoDienThoai',l:'Số điện thoại',  type:'text'},
+      {k:'Email',      l:'Email',           type:'text'},
+      {k:'DiaChi',     l:'Quê quán',        type:'text', full:true},
+      {k:'NgheNghiep', l:'Nghề nghiệp',    type:'text'},
+      {k:'GhiChu',     l:'Ghi chú',         type:'textarea', full:true},
+    ]
+  },
+  HopDong: {
+    title: 'Hợp đồng', pk: 'MaHopDong',
+    cols:   ['MaHopDong','MaPhong','MaKhachDaiDien','NgayBatDau','NgayKetThuc','GiaThueThoaThuan','TrangThai'],
+    labels: ['Mã HĐ','Phòng','Khách đại diện','Ngày bắt đầu','Ngày kết thúc','Giá thuê','Trạng thái'],
+    fields: [
+      {k:'MaHopDong',        l:'Mã hợp đồng',         type:'text',   req:true},
+      {k:'MaPhong',          l:'Mã phòng',             type:'text',   req:true},
+      {k:'MaKhachDaiDien',   l:'Mã khách đại diện',   type:'text',   req:true},
+      {k:'NgayBatDau',       l:'Ngày bắt đầu',         type:'text',   ph:'dd/mm/yyyy'},
+      {k:'NgayKetThuc',      l:'Ngày kết thúc',        type:'text',   ph:'dd/mm/yyyy'},
+      {k:'GiaThueThoaThuan', l:'Giá thuê thỏa thuận', type:'number'},
+      {k:'TienCoc',          l:'Tiền cọc',             type:'number'},
+      {k:'SoNguoiO',         l:'Số người ở',           type:'number'},
+      {k:'TrangThai',        l:'Trạng thái',           type:'select', opts:['Đang hiệu lực','Đã hết hạn','Đã chấm dứt','Chờ ký']},
+      {k:'NgayKy',           l:'Ngày ký',              type:'text',   ph:'dd/mm/yyyy'},
+      {k:'GhiChu',           l:'Ghi chú',              type:'textarea', full:true},
+    ]
+  },
+  DichVu: {
+    title: 'Dịch vụ', pk: 'MaDV',
+    cols:   ['MaDV','TenDV','LoaiDV','DonViTinh','DonGia','TrangThai'],
+    labels: ['Mã DV','Tên dịch vụ','Loại','Đơn vị tính','Đơn giá','Trạng thái'],
+    fields: [
+      {k:'MaDV',     l:'Mã dịch vụ',   type:'text', req:true},
+      {k:'TenDV',    l:'Tên dịch vụ',  type:'text', req:true},
+      {k:'LoaiDV',   l:'Loại dịch vụ', type:'select', opts:['Tiêu thụ','Cố định']},
+      {k:'DonViTinh',l:'Đơn vị tính',  type:'text'},
+      {k:'DonGia',   l:'Đơn giá (VNĐ)',type:'number'},
+      {k:'MoTa',     l:'Mô tả',         type:'textarea', full:true},
+      {k:'TrangThai',l:'Trạng thái',   type:'select', opts:['Đang áp dụng','Ngừng áp dụng']},
+    ]
+  },
+  TaiSan: {
+    title: 'Tài sản', pk: 'MaTaiSan',
+    cols:   ['MaTaiSan','TenTaiSan','LoaiTaiSan','MaPhong','GiaTri','TrangThai'],
+    labels: ['Mã tài sản','Tên tài sản','Loại','Phòng','Giá trị','Trạng thái'],
+    fields: [
+      {k:'MaTaiSan',        l:'Mã tài sản',    type:'text', req:true},
+      {k:'TenTaiSan',       l:'Tên tài sản',   type:'text', req:true},
+      {k:'LoaiTaiSan',      l:'Loại tài sản',  type:'select', opts:['Nội thất','Thiết bị điện','Đồ dùng khác']},
+      {k:'DonViTinh',       l:'Đơn vị tính',   type:'text'},
+      {k:'GiaTri',          l:'Giá trị (VNĐ)', type:'number'},
+      {k:'MoTa',            l:'Mô tả',          type:'text', full:true},
+      {k:'MaPhong',         l:'Mã phòng',       type:'text'},
+      {k:'TrangThai',       l:'Trạng thái',     type:'select', opts:['Đang sử dụng','Hỏng','Thanh lý']},
+      {k:'NgayBatDauSuDung',l:'Ngày bắt đầu',  type:'text', ph:'dd/mm/yyyy'},
+      {k:'GhiChu',          l:'Ghi chú',        type:'textarea', full:true},
+    ]
+  },
+  HoaDon: {
+    title: 'Hóa đơn', pk: 'MaHoaDon',
+    cols:   ['MaHoaDon','MaHopDong','MaPhong','Thang','Nam','TongHoaDon','TrangThaiThanhToan'],
+    labels: ['Mã hóa đơn','Mã HĐ','Phòng','Tháng','Năm','Tổng tiền','Trạng thái TT'],
+    fields: [
+      {k:'MaHoaDon',           l:'Mã hóa đơn',       type:'text', req:true},
+      {k:'MaHopDong',          l:'Mã hợp đồng',       type:'text'},
+      {k:'MaPhong',            l:'Mã phòng',           type:'text'},
+      {k:'Thang',              l:'Tháng',              type:'number'},
+      {k:'Nam',                l:'Năm',                type:'number'},
+      {k:'TongTienPhong',      l:'Tiền phòng (VNĐ)',  type:'number'},
+      {k:'TongTienDichVu',     l:'Tiền dịch vụ (VNĐ)',type:'number'},
+      {k:'TongHoaDon',         l:'Tổng hóa đơn (VNĐ)',type:'number'},
+      {k:'NgayLapHoaDon',      l:'Ngày lập',           type:'text', ph:'dd/mm/yyyy'},
+      {k:'NgayThanhToan',      l:'Ngày thanh toán',    type:'text', ph:'dd/mm/yyyy'},
+      {k:'TrangThaiThanhToan', l:'Trạng thái',         type:'select', opts:['Chưa thanh toán','Đã thanh toán','Quá hạn']},
+      {k:'GhiChu',             l:'Ghi chú',            type:'textarea', full:true},
+    ]
+  },
+};
+
+// Map trang → bảng mặc định
+const PAGE_DEFAULT = {
+  KhuPhong:     'KhuTro',
+  KhachThue:    'KhachThue',
+  HopDong:      'HopDong',
+  DichVuTaiSan: 'DichVu',
+  HoaDon:       'HoaDon',
+};
+
+let currentPage  = 'dashboard';
+let currentTable = null;
+let allData      = [];
+let editingPK    = null;
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(page) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+  currentPage = page;
+
+  if (page === 'dashboard') {
+    document.getElementById('page-dashboard').classList.add('active');
+    loadStats();
+    return;
+  }
+
+  document.getElementById(`page-${page}`).classList.add('active');
+  currentTable = PAGE_DEFAULT[page];
+
+  const si = document.getElementById(`searchInput-${page}`);
+  if (si) si.value = '';
+
+  loadTable(currentTable, page);
+}
+
+function switchSubTab(page, table, btn) {
+  document.querySelectorAll(`#page-${page} .tab-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTable = table;
+  const si = document.getElementById(`searchInput-${page}`);
+  if (si) si.value = '';
+  loadTable(table, page);
+}
+
+// ============================================================
+// DASHBOARD STATS
+// ============================================================
+async function loadStats() {
+  try {
+    const res = await fetch(`${API}/stats`);
+    const d   = await res.json();
+    set('s-tongPhong',      d.tongPhong);
+    set('s-phongDangThue',  d.phongDangThue);
+    set('s-phongTrong',     d.phongTrong);
+    set('s-tongKhach',      d.tongKhach);
+    set('s-hopDongHieuLuc', d.hopDongHieuLuc);
+    set('s-hoaDonChuaTT',   d.hoaDonChuaTT);
+    set('s-doanhThu',       Number(d.doanhThu||0).toLocaleString('vi-VN') + ' ₫');
+  } catch(e) { /* server chưa chạy */ }
+}
+
+function set(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = (val !== undefined && val !== null) ? val : '—';
+}
+
+// ============================================================
+// TABLE
+// ============================================================
+async function loadTable(table, page) {
+  const meta = TABLE_META[table];
+  const pg   = page || currentPage;
+  const head = document.getElementById(`tableHead-${pg}`);
+  const body = document.getElementById(`tableBody-${pg}`);
+
+  head.innerHTML = '<tr>' + meta.labels.map(l => `<th>${l}</th>`).join('') + '<th>Hành động</th></tr>';
+  body.innerHTML = `<tr class="loading-row"><td colspan="${meta.cols.length+1}">⏳ Đang tải...</td></tr>`;
+
+  try {
+    const res = await fetch(`${API}/${table}`);
+    allData = await res.json();
+    renderTable(allData, pg);
+  } catch(e) {
+    body.innerHTML = `<tr class="loading-row"><td colspan="${meta.cols.length+1}">
+      ❌ Không kết nối được server — hãy chạy <b>python app.py</b>
+    </td></tr>`;
+  }
+}
+
+function renderTable(data, pg) {
+  const meta  = TABLE_META[currentTable];
+  const page  = pg || currentPage;
+  const body  = document.getElementById(`tableBody-${page}`);
+
+  if (!data.length) {
+    body.innerHTML = `<tr class="loading-row"><td colspan="${meta.cols.length+1}">📭 Chưa có dữ liệu</td></tr>`;
+    return;
+  }
+
+  const moneyKeys = ['GiaThue','GiaThueThoaThuan','TienCoc','DonGia','GiaTri',
+                     'TongTienPhong','TongTienDichVu','TongHoaDon'];
+
+  body.innerHTML = data.map(row => {
+    const cells = meta.cols.map(c => {
+      let val = row[c] ?? '';
+      if (c.toLowerCase().includes('trangthai')) {
+        val = badge(String(val));
+      } else if (moneyKeys.includes(c) && val !== '') {
+        val = Number(val).toLocaleString('vi-VN') + ' ₫';
+      }
+      return `<td>${val}</td>`;
+    }).join('');
+
+    const pk = row[meta.pk];
+    return `<tr>${cells}<td><div class="td-actions">
+      <button class="btn-edit" onclick='openEditModal(${JSON.stringify(row)})'>✏️ Sửa</button>
+      <button class="btn-del"  onclick="deleteRow('${pk}')">🗑️ Xóa</button>
+    </div></td></tr>`;
+  }).join('');
+}
+
+function badge(val) {
+  const map = {
+    'Đang thuê':'badge-green','Đang hiệu lực':'badge-green','Đang áp dụng':'badge-green',
+    'Đang sử dụng':'badge-green','Đang hoạt động':'badge-green','Đã thanh toán':'badge-green',
+    'Trống':'badge-blue','Chờ ký':'badge-blue',
+    'Chưa thanh toán':'badge-yellow','Tạm dừng':'badge-yellow','Bảo trì':'badge-yellow',
+    'Đã hết hạn':'badge-gray','Đã chấm dứt':'badge-gray','Thanh lý':'badge-gray','Ngừng áp dụng':'badge-gray',
+    'Hỏng':'badge-red','Quá hạn':'badge-red','Đóng cửa':'badge-red',
+  };
+  return `<span class="badge ${map[val]||'badge-gray'}">${val}</span>`;
+}
+
+function filterTable() {
+  const si = document.getElementById(`searchInput-${currentPage}`);
+  const q  = si ? si.value.toLowerCase() : '';
+  const filtered = allData.filter(row =>
+    Object.values(row).some(v => String(v||'').toLowerCase().includes(q))
+  );
+  renderTable(filtered);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function buildForm(meta, data = {}) {
+  return `<div class="form-grid">${meta.fields.map(f => {
+    const cls = f.full ? 'form-group full' : 'form-group';
+    const val = data[f.k] ?? '';
+    let input = '';
+    if (f.type === 'select') {
+      input = `<select id="f_${f.k}">
+        <option value="">-- Chọn --</option>
+        ${f.opts.map(o => `<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('')}
+      </select>`;
+    } else if (f.type === 'textarea') {
+      input = `<textarea id="f_${f.k}" placeholder="${f.ph||''}">${val}</textarea>`;
+    } else {
+      input = `<input type="${f.type||'text'}" id="f_${f.k}" value="${val}"
+               placeholder="${f.ph||''}" ${f.req?'required':''}>`;
+    }
+    return `<div class="${cls}">
+      <label>${f.l}${f.req?' <span style="color:#ef4444">*</span>':''}</label>
+      ${input}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function openAddModal() {
+  editingPK = null;
+  const meta = TABLE_META[currentTable];
+  document.getElementById('modalTitle').textContent = `➕ Thêm mới — ${meta.title}`;
+  document.getElementById('modalBody').innerHTML = buildForm(meta);
+  document.getElementById('modal').classList.add('open');
+}
+
+function openEditModal(row) {
+  const meta = TABLE_META[currentTable];
+  editingPK  = row[meta.pk];
+  document.getElementById('modalTitle').textContent = `✏️ Chỉnh sửa — ${meta.title}`;
+  document.getElementById('modalBody').innerHTML = buildForm(meta, row);
+  const pkEl = document.getElementById(`f_${meta.pk}`);
+  if (pkEl) { pkEl.readOnly = true; pkEl.style.background = '#f3f4f6'; }
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalBackdrop(e) { if (e.target.id === 'modal') closeModal(); }
+
+async function saveRow() {
+  const meta = TABLE_META[currentTable];
+  const data = {};
+  for (const f of meta.fields) {
+    const el = document.getElementById(`f_${f.k}`);
+    if (el) data[f.k] = el.value || null;
+  }
+
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
+
+  try {
+    const url    = editingPK ? `${API}/${currentTable}/${editingPK}` : `${API}/${currentTable}`;
+    const method = editingPK ? 'PUT' : 'POST';
+    const res    = await fetch(url, {
+      method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (json.success) {
+      showToast('✅ ' + json.message, 'success');
+      closeModal();
+      loadTable(currentTable, currentPage);
+    } else {
+      showToast('❌ Lỗi: ' + json.message, 'error');
+    }
+  } catch(e) {
+    showToast('❌ Không thể kết nối server!', 'error');
+  }
+
+  btn.disabled = false; btn.textContent = 'Lưu vào MySQL';
+}
+
+async function deleteRow(pk) {
+  if (!confirm(`Xác nhận xóa bản ghi "${pk}"?\nHành động này không thể hoàn tác.`)) return;
+  try {
+    const res  = await fetch(`${API}/${currentTable}/${pk}`, { method: 'DELETE' });
+    const json = await res.json();
+    if (json.success) {
+      showToast('✅ ' + json.message, 'success');
+      loadTable(currentTable, currentPage);
+    } else {
+      showToast('❌ ' + json.message, 'error');
+    }
+  } catch(e) {
+    showToast('❌ Không thể kết nối server!', 'error');
+  }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+showPage('dashboard');
+</script>
+</body>
+</html>
